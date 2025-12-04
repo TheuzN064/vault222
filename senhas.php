@@ -1,8 +1,4 @@
 <?php
-
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
 require_once 'db.php';
 requireLogin($pdo);
 
@@ -68,18 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($action === 'delete_login' && isset($_POST['id'])) {
-        $stmt = $pdo->prepare('UPDATE logins SET ativo = 0 WHERE id = :id AND id_usuario = :user');
-        $stmt->execute([
-            'id'   => $_POST['id'],
-            'user' => $userId,
-        ]);
-        header('Location: senhas.php');
-        exit;
-    }
-
-    // Reativar credencial
-    if ($action === 'restore_login' && isset($_POST['id'])) {
-        $stmt = $pdo->prepare('UPDATE logins SET ativo = 1 WHERE id = :id AND id_usuario = :user');
+        $stmt = $pdo->prepare('DELETE FROM logins WHERE id = :id AND id_usuario = :user');
         $stmt->execute([
             'id'   => $_POST['id'],
             'user' => $userId,
@@ -110,22 +95,6 @@ INNER JOIN categorias c ON l.id_categoria = c.id
 $stmt = $pdo->prepare($sql);
 $stmt->execute(['user' => $userId]);
 $logins = $stmt->fetchAll();
-
-// Carregar logins inativos
-$sql2 = "
-    SELECT l.*,
-           c.nome AS categoria_nome,
-           c.cor_hex AS categoria_cor,
-           b.nome AS banco_nome
-      FROM logins l
-INNER JOIN categorias c ON l.id_categoria = c.id
- LEFT JOIN bancos b ON l.id_banco = b.id
-     WHERE l.id_usuario = :user AND l.ativo = 0
-  ORDER BY c.nome, l.site_nome
-";
-$stmt2 = $pdo->prepare($sql2);
-$stmt2->execute(['user' => $userId]);
-$loginsInativos = $stmt2->fetchAll();
 
 // Editando login
 if (isset($_GET['edit'])) {
