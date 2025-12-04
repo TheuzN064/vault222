@@ -66,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 '" porque ainda existem ' . $detalhe . ' usando este banco. ' .
                 'Remova ou altere esses registros antes de excluir o banco.';
         } else {
-            $stmt = $pdo->prepare('UPDATE bancos SET ativo = 0 WHERE id = :id');
+            $stmt = $pdo->prepare('DELETE FROM bancos WHERE id = :id');
             $stmt->execute(['id' => $idBanco]);
             header('Location: bancos.php');
             exit;
@@ -182,7 +182,7 @@ if (isset($_GET['edit'])) {
                         <td>
                             <a class="button secondary" href="bancos.php?edit=<?= $banco['id'] ?>">Editar</a>
                             <form method="POST" style="display:inline"
-                                  onsubmit="return confirm('Marcar este banco como excluído? Ele deixará de aparecer nas telas e só poderá ser reativado diretamente no banco de dados.');">
+                                  onsubmit="return confirm('Excluir este banco? A ação removerá o registro definitivamente.');">
                                 <input type="hidden" name="action" value="delete_banco">
                                 <input type="hidden" name="id" value="<?= $banco['id'] ?>">
                                 <button class="danger" type="submit">Excluir</button>

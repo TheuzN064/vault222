@@ -1,8 +1,4 @@
 <?php
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
-
 require_once 'db.php';
 requireLogin($pdo);
 
@@ -69,14 +65,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // Soft delete
+    // Remover cartão definitivamente
     if ($action === 'delete_cartao' && isset($_POST['id'])) {
         $idCartao = (int)$_POST['id'];
 
         $stmt = $pdo->prepare('
-            UPDATE cartoes
-               SET ativo = 0
-             WHERE id = :id AND id_usuario = :user
+            DELETE FROM cartoes
+                  WHERE id = :id AND id_usuario = :user
         ');
         $stmt->execute([
             'id'   => $idCartao,
